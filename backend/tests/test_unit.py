@@ -224,3 +224,33 @@ def test_api_datasets_and_kb_flow(api):
     doc_id = results[0]["document"]["id"]
     assert api.delete(f"/api/kb/documents/{doc_id}", headers=KEY).status_code == 200
     assert api.get("/api/kb/documents").json()["stats"]["documents"] == 0
+
+
+def test_unjudged_rag_case_is_an_error_not_an_expected_fail(api, monkeypatch):
+    """A judge outage must turn the gate red, not let expected-fail cases 'match'."""
+    import types
+
+    import llm
+    import main
+
+    def fake_measure(build_metric, case):
+        if build_metric.__name__ == "faith":
+            raise llm.AllProvidersFailed(["groq: 429", "gemini: 503"])
+        return {"score": 1.0, "threshold": 0.8, "success": True, "reason": "on topic", "judge": "primary"}
+
+    fake_de = types.SimpleNamespace(LLMTestCase=lambda **kw: kw)
+    monkeypatch.setattr(main.metrics, "deepeval_ns", lambda: fake_de)
+    monkeypatch.setattr(main.metrics, "_measure_with_fallback", fake_measure)
+
+    suite = api.post("/api/evaluate/rag/batch", headers=KEY).json()
+    assert suite["errors"] == suite["total"] == 3
+    assert suite["matched_expected"] == 0 and not suite["all_matched"]
+    assert all("faithfulness could not be judged" in r["error"] for r in suite["results"])
+
+
+def test_degenerate_output_is_detected():
+    import llm
+
+    assert llm._DEGENERATE.search("| ID | Title |\n|" + "-" * 400 + "|")
+    assert not llm._DEGENERATE.search("| ID | Title |\n|----|-------|\n| TC-1 | Hail claim |")
+    assert not llm._DEGENERATE.search("=" * 80 + "\nSection\n" + " " * 500)

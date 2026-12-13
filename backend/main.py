@@ -216,12 +216,12 @@ def _insurance_case(case: dict) -> dict:
     expected_pass = case.get("expected_verdict", "pass") == "pass"
     return {"id": case["id"], "category": case.get("category"), "input": case["input"],
             "expected_verdict": case.get("expected_verdict", "pass"),
-            "matches_expected": r["success"] == expected_pass, **r}
+            "matches_expected": not r.get("error") and r["success"] == expected_pass, **r}
 
 
 def _summarize(kind: str, results: list[dict], started: float) -> dict:
     total = len(results)
-    errors = sum(1 for r in results if r.get("error") and r.get("score") is None)
+    errors = sum(1 for r in results if r.get("error"))
     passed = sum(1 for r in results if r.get("success"))
     matched = sum(1 for r in results if r.get("matches_expected"))
     summary = {
@@ -251,7 +251,8 @@ def evaluate_rag(body: RagEvalRequest, client: Client):
         relevancy_threshold=body.relevancy_threshold, faithfulness_threshold=body.faithfulness_threshold,
     )
     rel, faith = result["relevancy"], result["faithfulness"]
-    events().add("eval.rag", f"RAG check {'PASS' if result['success'] else 'FAIL'} "
+    verdict = "ERROR" if result.get("error") else "PASS" if result["success"] else "FAIL"
+    events().add("eval.rag", f"RAG check {verdict} "
                  f"(rel {rel.get('score')}, faith {faith.get('score')}) - {body.case_id or body.query[:60]}",
                  success=result["success"], case_id=body.case_id, source=body.source)
     return result
@@ -260,8 +261,9 @@ def evaluate_rag(body: RagEvalRequest, client: Client):
 def _rag_case(case: dict) -> dict:
     r = metrics.run_rag_check(query=case["query"], context=case["context"], actual_output=case["actual_output"])
     expected_pass = case.get("expected_verdict", "pass") == "pass"
+    # An unjudged case has no verdict, so it can never match an expected one.
     return {"id": case["id"], "query": case["query"], "expected_verdict": case.get("expected_verdict", "pass"),
-            "matches_expected": r["success"] == expected_pass, **r}
+            "matches_expected": not r.get("error") and r["success"] == expected_pass, **r}
 
 
 @app.post("/api/evaluate/rag/batch")

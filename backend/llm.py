@@ -32,6 +32,9 @@ _cooldown_lock = threading.Lock()
 MAX_COOLDOWN_S = 15 * 60
 _RETRY_IN = re.compile(r"try again in (?:(\d+)h)?(?:(\d+)m)?(?:([\d.]+)s)?", re.I)
 _THINK = re.compile(r"<think>.*?</think>", re.S)
+# A model stuck in a repetition loop (seen: a table separator of thousands of "-").
+# No real answer repeats one character 300 times, so treat it as a provider failure.
+_DEGENERATE = re.compile(r"(\S)\1{299,}")
 
 
 def _retry_after_seconds(err: Exception, default: float) -> float:
@@ -137,6 +140,8 @@ def complete(spec: ProviderSpec, messages: list[dict], *, json_mode: bool = Fals
     text = _THINK.sub("", resp.choices[0].message.content or "").strip()
     if not text:
         raise RuntimeError(f"{spec.display} returned an empty message")
+    if _DEGENERATE.search(text):
+        raise RuntimeError(f"{spec.display} returned degenerate output (one character repeated 300+ times)")
     return text
 
 

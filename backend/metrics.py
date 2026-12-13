@@ -203,7 +203,14 @@ def run_rag_check(*, query: str, context: list[str], actual_output: str,
         relevancy, faithfulness = _result_or_error(f_rel), _result_or_error(f_faith)
 
     ok = bool(relevancy.get("success")) and bool(faithfulness.get("success"))
-    return {"success": ok, "relevancy": relevancy, "faithfulness": faithfulness}
+    result = {"success": ok, "relevancy": relevancy, "faithfulness": faithfulness}
+    unjudged = [name for name, m in (("relevancy", relevancy), ("faithfulness", faithfulness)) if m.get("error")]
+    if unjudged:
+        # No verdict at all. Callers must not read success=False as a FAIL: for a case
+        # expected to fail, that would turn an outage into a green gate.
+        result["error"] = (f"{' and '.join(unjudged)} could not be judged: "
+                           "every judge provider failed or is rate-limited")
+    return result
 
 
 def _result_or_error(future) -> dict:

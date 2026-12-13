@@ -45,5 +45,7 @@ def test_rag_answer_quality(case):
 def test_hallucinated_flag_is_on_topic_but_unfaithful():
     case = next(c for c in CASES if c["id"] == "mtls-config-hallucinated")
     result = metrics.run_rag_check(query=case["query"], context=case["context"], actual_output=case["actual_output"])
+    # An unjudged metric also has success=False; without this the test would pass during an outage.
+    assert result.get("error") is None, result.get("error")
     assert result["relevancy"]["success"], "the hallucinated answer should still read as on-topic"
     assert not result["faithfulness"]["success"], "the invented MESH_TLS_MODE flag must fail faithfulness"

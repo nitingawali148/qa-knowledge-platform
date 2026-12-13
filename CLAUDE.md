@@ -23,7 +23,7 @@ cd frontend && npm run dev        # http://localhost:3000
 cd frontend && npm run lint && npx tsc --noEmit && npm run build
 
 # Tests (from repo root; pytest.ini sets testpaths = backend/tests tests)
-pytest backend/tests/test_unit.py -q                     # 20 offline tests, no keys needed
+pytest backend/tests/test_unit.py -q                     # 22 offline tests, no keys needed
 pytest tests -v -s                                       # DeepEval suites, real judge calls
 pytest tests/test_rag_technical_docs.py -k mtls-config-hallucinated -s   # one case (ids are the dataset ids)
 API_BASE_URL=http://127.0.0.1:8000 INTERNAL_API_SECRET=<secret> pytest backend/tests/test_api_integration.py -v
@@ -49,6 +49,7 @@ Real keys live only in the root `.env` (backend) and `frontend/.env.local` (`BAC
 
 - `data/golden_dataset.json` and `data/rag_dataset.json` are used by `tests/`. `backend/data/` holds the server's copies, used by the batch endpoints and `GET /api/*-dataset`. They must stay **byte-identical**: edit both, or a unit test fails.
 - Every case has an `expected_verdict`. Several cases are planted regressions that the gate must FAIL: deductible $500→$5,000, an invented exclusion, collision/comprehensive confusion, a hallucinated mTLS flag, an off-topic answer. A test passes when the verdict **matches** `expected_verdict`. Never "fix" a planted case or loosen a threshold (0.7 G-Eval, 0.8 relevancy, 0.85 faithfulness) to turn something green.
+- A case the judge couldn't score (every provider failed) gets a top-level `error` and never counts toward `matches_expected` (`main._rag_case`, `main._insurance_case`, `metrics.run_rag_check`). An unjudged metric also has `success: false`, so dropping that guard lets a provider outage "match" every expected-fail case and turn the gate green.
 - Judge scores vary between runs and between providers. Don't calibrate from a single run.
 
 ## Frontend conventions (Next.js 16)
@@ -61,4 +62,4 @@ Read `frontend/AGENTS.md`. This Next.js version has breaking changes, and its do
 
 ## Docs
 
-`README.md`, `ARCHITECTURE.md`, `DEPLOY.md`, `overview.html` (static, open in a browser), `backend/README.md` and `frontend/README.md` repeat several facts: the chain order and default models, thresholds, case counts and expected verdicts, test counts (20 unit / 10 integration / 8 DeepEval), and the three CI workflows (`deepeval-ci.yml`, `backend-integration.yml`, `frontend-ci.yml`). When one of these changes, update every doc that mentions it.
+`README.md`, `ARCHITECTURE.md`, `DEPLOY.md`, `overview.html` (static, open in a browser), `backend/README.md` and `frontend/README.md` repeat several facts: the chain order and default models, thresholds, case counts and expected verdicts, test counts (22 unit / 10 integration / 8 DeepEval), and the three CI workflows (`deepeval-ci.yml`, `backend-integration.yml`, `frontend-ci.yml`). When one of these changes, update every doc that mentions it.

@@ -83,6 +83,7 @@ Groq  openai/gpt-oss-120b      (primary)
 - `max_retries=0` on the client: the chain *is* the retry strategy.
 - Every result carries `judge` (or `provider` for generation): `"primary"` or e.g. `"gemini-2/gemini-3.5-flash-lite (fallback)"`.
 - Reasoning models' `<think>…</think>` blocks are stripped from output.
+- An empty reply, or a model stuck in a loop (one character repeated 300+ times, seen as a table separator of thousands of `-`), raises inside `llm.complete`, so the chain moves to the next link.
 
 **DeepEval integration** (`metrics.py`): `ChainJudge` subclasses DeepEval's `DeepEvalBaseLLM` for one provider spec. `generate(prompt, schema)` asks for JSON mode where the provider supports it, extracts the first JSON object, and validates it into DeepEval's pydantic schema. Any failure raises, which moves *that metric* to the next link. DeepEval is imported lazily (it takes 10–40 s to import on a cold machine) and warmed up in a background thread at startup, so knowledge-base routes are available immediately. Metrics run with `async_mode=False` in FastAPI's thread pool; a RAG check runs its two metrics in parallel threads; batch suites use `BATCH_CONCURRENCY` workers.
 
@@ -108,6 +109,8 @@ flowchart LR
 `POST /api/evaluate/insurance/batch` and `POST /api/evaluate/rag/batch` evaluate every case in the server's own dataset. They call `check_and_record_many(client, n)`, which reserves quota for **all n cases before running any**, atomically. A batch either runs to completion or is rejected with *"this needs N evaluation(s), you have M left"*, never a partial run that burns quota for nothing. Batches only evaluate the server's fixed datasets (never caller-supplied cases), which keeps their cost known.
 
 Each suite result reports `passed` (cases the metric passed) and `matched_expected` (cases whose verdict equals `expected_verdict`). `all_matched` is the gate: it is what CI and the UI's "GATE OK / CI GREEN" badge mean.
+
+A case whose metric could not be judged (every provider failed) carries a top-level `error`, is counted in `errors`, and never counts toward `matched_expected`. Without that rule an unjudged metric reads as `success: false`, which "matches" every expected-fail case, and a provider outage would turn the gate green.
 
 ## Security model
 
