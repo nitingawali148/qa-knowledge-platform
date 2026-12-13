@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>QA Knowledge Platform — Overview</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --border: #e2e8f0;
+    --text: #0f172a;
+    --muted: #64748b;
+    --accent: #4f46e5;
+    --accent-soft: #eef2ff;
+    --success: #15803d;
+    --success-bg: #dcfce7;
+    --danger: #b91c1c;
+    --danger-bg: #fee2e2;
+    --neutral-bg: #f1f5f9;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0b1120;
+      --card: #111827;
+      --border: #1f2937;
+      --text: #e5e7eb;
+      --muted: #9ca3af;
+      --accent: #818cf8;
+      --accent-soft: #1e1b4b;
+      --success: #4ade80;
+      --success-bg: #052e16;
+      --danger: #f87171;
+      --danger-bg: #3f0d0d;
+      --neutral-bg: #1f2937;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    line-height: 1.55;
+  }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 0 20px; }
+  header.hero {
+    padding: 64px 0 40px;
+    border-bottom: 1px solid var(--border);
+  }
+  header.hero h1 {
+    font-size: 2.1rem;
+    margin: 0 0 10px;
+    letter-spacing: -0.02em;
+  }
+  header.hero p.tagline {
+    color: var(--muted);
+    font-size: 1.05rem;
+    max-width: 680px;
+    margin: 0 0 22px;
+  }
+  .badges { display: flex; flex-wrap: wrap; gap: 8px; }
+  .badge {
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    border: 1px solid var(--border);
+  }
+  section { padding: 44px 0; border-bottom: 1px solid var(--border); }
+  section:last-of-type { border-bottom: none; }
+  h2 {
+    font-size: 1.35rem;
+    margin: 0 0 6px;
+    letter-spacing: -0.01em;
+  }
+  p.lede { color: var(--muted); margin: 0 0 28px; max-width: 680px; }
+
+  .grid2 { display: grid; grid-template-columns: 1fr; gap: 18px; }
+  @media (min-width: 760px) { .grid2 { grid-template-columns: 1fr 1fr; } }
+  .grid3 { display: grid; grid-template-columns: 1fr; gap: 16px; }
+  @media (min-width: 760px) { .grid3 { grid-template-columns: 1fr 1fr 1fr; } }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px;
+  }
+  .card h3 { margin: 0 0 10px; font-size: 1.05rem; }
+  .card p { margin: 0 0 10px; color: var(--muted); font-size: 0.93rem; }
+  .card p:last-child { margin-bottom: 0; }
+  .card .callout {
+    font-size: 0.85rem;
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-family: var(--mono);
+  }
+  .card .route { font-family: var(--mono); font-size: 0.78rem; color: var(--accent); }
+
+  .chain {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin: 22px 0;
+  }
+  .chain .link {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    white-space: nowrap;
+  }
+  .chain .link.primary { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+  .chain .link.optional { border-style: dashed; color: var(--muted); }
+  .chain .arrow { color: var(--muted); font-size: 1.1rem; }
+
+  .diagram {
+    width: 100%;
+    height: auto;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px;
+  }
+  .diagram text { fill: var(--text); font-family: var(--sans); }
+  .diagram .muted-text { fill: var(--muted); }
+  .diagram rect.box { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.2; }
+  .diagram rect.plain { fill: none; stroke: var(--border); stroke-width: 1.2; stroke-dasharray: 4 3; }
+  .diagram path.edge { stroke: var(--muted); stroke-width: 1.4; fill: none; marker-end: url(#arrow); }
+
+  .table-wrap { overflow-x: auto; }
+  table.findings {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.88rem;
+  }
+  table.findings th, table.findings td {
+    text-align: left;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  table.findings th { color: var(--muted); font-weight: 600; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.02em; }
+  table.findings td:first-child { white-space: nowrap; }
+  .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.75rem; font-weight: 600; white-space: nowrap; }
+  .pill.pass { background: var(--success-bg); color: var(--success); }
+  .pill.fail { background: var(--danger-bg); color: var(--danger); }
+  .pill.neutral { background: var(--neutral-bg); color: var(--muted); }
+
+  .links { display: flex; flex-wrap: wrap; gap: 10px; }
+  .links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 16px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 500;
+  }
+  .links a:hover { border-color: var(--accent); color: var(--accent); }
+  .links a.primary { background: var(--accent); color: white; border-color: var(--accent); }
+
+  footer { padding: 32px 0 60px; color: var(--muted); font-size: 0.82rem; }
+  code { font-family: var(--mono); background: var(--accent-soft); padding: 1px 5px; border-radius: 4px; font-size: 0.85em; }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="hero">
+    <h1>🧭 QA Knowledge Platform</h1>
+    <p class="tagline">
+      A searchable QA knowledge base, AI agents for everyday QA work, and
+      DeepEval quality gates that grade every AI answer. The gates run in the UI,
+      through the API, and in CI. Every answer is cited, and every verdict
+      names the judge model that gave it.
+    </p>
+    <div class="badges">
+      <span class="badge">Next.js 16</span>
+      <span class="badge">FastAPI</span>
+      <span class="badge">DeepEval</span>
+      <span class="badge">Hybrid search (dense + BM25)</span>
+      <span class="badge">G-Eval</span>
+      <span class="badge">Answer Relevancy</span>
+      <span class="badge">Faithfulness</span>
+      <span class="badge">Groq · Gemini · NVIDIA</span>
+      <span class="badge">GitHub Actions CI</span>
+    </div>
+  </header>
+
+  <section>
+    <h2>The problem, and proof the gates catch it</h2>
+    <p class="lede">The golden datasets contain planted regressions. A gate that reports them as FAIL is doing its job.</p>
+    <div class="grid2">
+      <div class="card">
+        <h3>🧑‍💼 Manual QA — the quiet mistake</h3>
+        <p>A chatbot says the deductible is $5,000 when the policy says $500, or invents an "acts of God" exclusion. The sentence reads fine to a human reviewer. A G-Eval rubric compares every answer with the policy text.</p>
+        <div class="callout">score 0.0 → "incorrectly claims the deductible is $5,000 … a critical error"</div>
+      </div>
+      <div class="card">
+        <h3>🤖 Automation — the confident invention</h3>
+        <p><code>assert "mTLS" in response</code> passes an answer that invents a config flag and a file path. Faithfulness checks every claim against the source docs.</p>
+        <div class="callout">relevancy 1.0, faithfulness 0.0 → the invented <code>MESH_TLS_MODE</code> flag is caught</div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>One backend, two jobs</h2>
+    <p class="lede">The knowledge platform and the quality gates share one LLM layer. The pytest suites import the same <code>metrics.py</code>, so the UI, the API and CI grade answers with identical code and the same judge chain.</p>
+    <svg class="diagram" viewBox="0 0 760 290" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Architecture: browser to Next.js proxy to FastAPI, which uses the knowledge base, Ask AI and agents, and DeepEval metrics, all calling the provider chain">
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="currentColor" style="color:var(--muted)"/>
+        </marker>
+      </defs>
+
+      <!-- row 1: request path -->
+      <rect class="box" x="20" y="24" width="150" height="46" rx="9" />
+      <text x="95" y="44" font-size="12" text-anchor="middle">Browser</text>
+      <text x="95" y="60" font-size="10.5" text-anchor="middle" class="muted-text">Next.js pages</text>
+
+      <rect class="box" x="210" y="24" width="170" height="46" rx="9" />
+      <text x="295" y="44" font-size="12" text-anchor="middle">/api/* proxy</text>
+      <text x="295" y="60" font-size="10.5" text-anchor="middle" class="muted-text">adds secret + client IP</text>
+
+      <rect class="box" x="420" y="24" width="170" height="46" rx="9" />
+      <text x="505" y="44" font-size="12" text-anchor="middle">FastAPI backend</text>
+      <text x="505" y="60" font-size="10.5" text-anchor="middle" class="muted-text">auth · rate limits · caps</text>
+
+      <path class="edge" d="M170,47 L207,47"/>
+      <path class="edge" d="M380,47 L417,47"/>
+
+      <!-- row 2: services -->
+      <rect class="plain" x="20" y="120" width="150" height="46" rx="9" />
+      <text x="95" y="140" font-size="12" text-anchor="middle">Storage</text>
+      <text x="95" y="156" font-size="10.5" text-anchor="middle" class="muted-text">vectors.npy · events.jsonl</text>
+
+      <rect class="box" x="200" y="120" width="150" height="46" rx="9" />
+      <text x="275" y="140" font-size="12" text-anchor="middle">Knowledge base</text>
+      <text x="275" y="156" font-size="10.5" text-anchor="middle" class="muted-text">dense + BM25 hybrid</text>
+
+      <rect class="box" x="380" y="120" width="150" height="46" rx="9" />
+      <text x="455" y="140" font-size="12" text-anchor="middle">Ask AI · 8 agents</text>
+      <text x="455" y="156" font-size="10.5" text-anchor="middle" class="muted-text">cited [n] answers</text>
+
+      <rect class="box" x="560" y="120" width="170" height="46" rx="9" />
+      <text x="645" y="140" font-size="12" text-anchor="middle">DeepEval metrics</text>
+      <text x="645" y="156" font-size="10.5" text-anchor="middle" class="muted-text">G-Eval · relevancy · faithful.</text>
+
+      <path class="edge" d="M470,70 C 470,96 300,94 285,117"/>
+      <path class="edge" d="M495,70 L462,117"/>
+      <path class="edge" d="M545,70 L628,117"/>
+      <path class="edge" d="M380,143 L353,143"/>
+      <path class="edge" d="M200,143 L173,143"/>
+
+      <!-- row 3: dependencies -->
+      <rect class="box" x="200" y="222" width="150" height="46" rx="9" />
+      <text x="275" y="242" font-size="12" text-anchor="middle">Embedder</text>
+      <text x="275" y="258" font-size="10.5" text-anchor="middle" class="muted-text">NVIDIA → Gemini → local</text>
+
+      <rect class="box" x="380" y="222" width="150" height="46" rx="9" />
+      <text x="455" y="242" font-size="12" text-anchor="middle">Provider chain</text>
+      <text x="455" y="258" font-size="10.5" text-anchor="middle" class="muted-text">llm.py · cooldowns</text>
+
+      <rect class="plain" x="560" y="222" width="170" height="46" rx="9" />
+      <text x="645" y="242" font-size="12" text-anchor="middle">pytest suites · CI</text>
+      <text x="645" y="258" font-size="10.5" text-anchor="middle" class="muted-text">tests/ · GitHub Actions</text>
+
+      <path class="edge" d="M275,166 L275,219"/>
+      <path class="edge" d="M455,166 L455,219"/>
+      <path class="edge" d="M575,166 L520,219"/>
+      <path class="edge" d="M665,222 L665,169"/>
+    </svg>
+  </section>
+
+  <section>
+    <h2>What's in the app</h2>
+    <p class="lede">Ten pages, all served through the same-origin proxy. The browser never sees a provider key.</p>
+    <div class="grid3">
+      <div class="card">
+        <h3>📥 Ingest</h3>
+        <p>PDF, Word, Excel, CSV, JSON, Markdown and code. Files are split into 500-token chunks with 100-token overlap and embedded into 1024-d vectors.</p>
+        <p class="route">/ingest · /documents</p>
+      </div>
+      <div class="card">
+        <h3>🔎 Explorer</h3>
+        <p>Hybrid, dense or BM25 search with document and file-type filters. <strong>Ask AI</strong> answers only from the sources it retrieved, and <strong>Verify with DeepEval</strong> grades that answer on the spot.</p>
+        <p class="route">/search</p>
+      </div>
+      <div class="card">
+        <h3>🤖 AI agents</h3>
+        <p>Eight agents: test cases, Gherkin, bug reports, test plans, API tests, automation review, test data and requirement ambiguities. Each can ground its output in the knowledge base.</p>
+        <p class="route">/ai</p>
+      </div>
+      <div class="card">
+        <h3>🚗 Manual QA</h3>
+        <p>Pick a golden case or write your own, edit the rubric steps, and run one G-Eval check. Or run the 4-case regression suite in one click.</p>
+        <p class="route">/manual</p>
+      </div>
+      <div class="card">
+        <h3>📚 Automation / CI</h3>
+        <p>Run a relevancy + faithfulness check next to the string-match assertion it replaces, or the full RAG suite. The page includes copy-paste CI JSON and a curl command.</p>
+        <p class="route">/automation</p>
+      </div>
+      <div class="card">
+        <h3>📊 Dashboard &amp; logs</h3>
+        <p>KPIs, run history with per-case scores and judges, an audit log of every action, and a settings view of the chain, thresholds and your remaining quota.</p>
+        <p class="route">/ · /history · /audit · /settings</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Provider fallback chain</h2>
+    <p class="lede">Every provider speaks the OpenAI chat protocol, so one client walks the chain. Each metric falls back on its own. A provider that returns 429 or 503 is cooled down for the time it reports and moved to the end of the chain. Links without a key are skipped.</p>
+    <div class="chain">
+      <span class="link primary">Groq gpt-oss-120b</span>
+      <span class="arrow">→</span>
+      <span class="link">Groq gpt-oss-20b</span>
+      <span class="arrow">→</span>
+      <span class="link">Gemini 3.8-flash</span>
+      <span class="arrow">→</span>
+      <span class="link">Gemini 3.5-flash-lite</span>
+      <span class="arrow">→</span>
+      <span class="link">NVIDIA nemotron (key 1)</span>
+      <span class="arrow">→</span>
+      <span class="link">NVIDIA (key 2)</span>
+      <span class="arrow">→</span>
+      <span class="link optional">Cohere</span>
+      <span class="arrow">→</span>
+      <span class="link optional">Mistral</span>
+    </div>
+    <div class="table-wrap">
+    <table class="findings">
+      <thead><tr><th>Area</th><th>Real finding while building this</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td>Groq</td><td>Tokens are metered <em>per model per day</em>. One session used 199,640 of the 200,000 daily tokens on gpt-oss-120b, so a second Groq model was added as a separate bucket on the same key.</td><td><span class="pill pass">verified working</span></td></tr>
+        <tr><td>Gemini</td><td>The 3.6 and 3.7 flash models returned <code>503 high demand</code> for long stretches. The defaults moved to 3.8-flash and 3.5-flash-lite, which are separate quotas by model name.</td><td><span class="pill pass">verified working</span></td></tr>
+        <tr><td>NVIDIA embeddings</td><td>Only <code>nemotron-3.5-embed-1b</code> was available on this account; the other embed models returned 404. It runs with <code>dimensions=1024</code> and passage/query input types.</td><td><span class="pill pass">verified working</span></td></tr>
+        <tr><td>Faithfulness</td><td>With default settings, DeepEval scored the invented-flag answer <strong>1.0</strong>, because it only penalizes claims that <em>contradict</em> the context. With <code>penalize_ambiguous_claims=True</code> it scores 0.0.</td><td><span class="pill pass">fixed</span></td></tr>
+        <tr><td>Cooldowns</td><td>Without them, an exhausted provider cost one wasted call per metric (up to ~20 s on a 503). Now it is skipped until its reported retry time has passed.</td><td><span class="pill pass">fixed</span></td></tr>
+        <tr><td>Cohere / Mistral</td><td>Wired in as optional links. No keys were configured, so they are untested here.</td><td><span class="pill neutral">not configured</span></td></tr>
+      </tbody>
+    </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>Regression suites</h2>
+    <p class="lede">A test passes when the judge's verdict <em>matches</em> the case's <code>expected_verdict</code>. A green suite means the gate catches what it should and lets through what it should. All 38 tests pass: 20 unit, 10 live-API integration and 8 DeepEval.</p>
+    <div class="table-wrap">
+    <table class="findings">
+      <thead><tr><th>Case</th><th>Metric</th><th>Expected</th><th>Result</th></tr></thead>
+      <tbody>
+        <tr><td><code>comprehensive-storm-tree-branch</code></td><td>G-Eval ≥ 0.7</td><td><span class="pill pass">pass</span></td><td>1.0 · PASS</td></tr>
+        <tr><td><code>regression-deductible-drift</code></td><td>G-Eval ≥ 0.7</td><td><span class="pill fail">fail</span></td><td>0.0 · FAIL</td></tr>
+        <tr><td><code>regression-acts-of-god-exclusion</code></td><td>G-Eval ≥ 0.7</td><td><span class="pill fail">fail</span></td><td>0.0 · FAIL</td></tr>
+        <tr><td><code>collision-vs-comprehensive-confusion</code></td><td>G-Eval ≥ 0.7</td><td><span class="pill fail">fail</span></td><td>0.0 · FAIL</td></tr>
+        <tr><td><code>mtls-config</code></td><td>relevancy ≥ 0.8 · faithfulness ≥ 0.85</td><td><span class="pill pass">pass</span></td><td>1.0 / 1.0 · PASS</td></tr>
+        <tr><td><code>mtls-config-hallucinated</code></td><td>relevancy ≥ 0.8 · faithfulness ≥ 0.85</td><td><span class="pill fail">fail</span></td><td>1.0 / 0.0 · FAIL</td></tr>
+        <tr><td><code>retry-policy-off-topic</code></td><td>relevancy ≥ 0.8 · faithfulness ≥ 0.85</td><td><span class="pill fail">fail</span></td><td>0.0 / 0.0 · FAIL</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </section>
+
+  <footer>
+    <div class="links">
+      <a class="primary" href="README.md">README.md</a>
+      <a href="ARCHITECTURE.md">ARCHITECTURE.md</a>
+      <a href="DEPLOY.md">DEPLOY.md</a>
+      <a href="backend/README.md">backend/README.md</a>
+      <a href="frontend/README.md">frontend/README.md</a>
+    </div>
+    <p style="margin-top:22px;">Open this file directly in a browser; no build step or server is needed. The running app is at <code>http://localhost:3000</code> once the backend and frontend are started (see README).</p>
+  </footer>
+</div>
+
+</body>
+</html>

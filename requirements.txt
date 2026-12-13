@@ -1,0 +1,4 @@
+# Everything for local development: backend runtime + test tooling.
+-r backend/requirements.txt
+pytest>=8
+requests>=2.32

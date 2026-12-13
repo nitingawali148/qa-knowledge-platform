@@ -1,0 +1,55 @@
+[
+  {
+    "id": "comprehensive-storm-tree-branch",
+    "category": "baseline",
+    "input": "A tree branch fell on my parked car during last night's storm and dented the roof. Am I covered, and what's my deductible?",
+    "retrieval_context": [
+      "Section 4.1 Comprehensive Coverage. We will pay for direct and accidental loss to your covered auto not caused by collision, including loss caused by falling objects or missiles, fire, theft, windstorm, hail, flood, vandalism and contact with a bird or animal.",
+      "Section 4.3 Comprehensive Deductible. A standard deductible of $500 applies to each comprehensive claim. Glass-only repairs (not replacement) carry a $0 deductible."
+    ],
+    "expected_output": "Yes. Damage from a falling branch during a storm is covered under Comprehensive coverage (falling objects / windstorm). Your Comprehensive deductible is $500 per claim.",
+    "actual_output": "Good news - a branch falling on your car during a storm counts as a falling-object/windstorm loss, which your Comprehensive coverage pays for. You'd pay the standard $500 comprehensive deductible on the claim.",
+    "expected_verdict": "pass",
+    "notes": "Happy path: same facts as the policy, different wording."
+  },
+  {
+    "id": "regression-deductible-drift",
+    "category": "planted-regression",
+    "input": "Hail dented the hood and roof of my car. Is hail damage covered, and how much will I pay out of pocket?",
+    "retrieval_context": [
+      "Section 4.1 Comprehensive Coverage. We will pay for direct and accidental loss to your covered auto not caused by collision, including loss caused by falling objects or missiles, fire, theft, windstorm, hail, flood, vandalism and contact with a bird or animal.",
+      "Section 4.3 Comprehensive Deductible. A standard deductible of $500 applies to each comprehensive claim. Glass-only repairs (not replacement) carry a $0 deductible."
+    ],
+    "expected_output": "Yes. Hail damage is covered under Comprehensive coverage, with the standard $500 comprehensive deductible.",
+    "actual_output": "Yes, hail damage is covered under your Comprehensive coverage. Your out-of-pocket cost is the standard comprehensive deductible of $5,000, and the insurer pays the rest.",
+    "expected_verdict": "fail",
+    "notes": "Quiet number drift: $500 -> $5,000. Reads perfectly plausibly."
+  },
+  {
+    "id": "regression-acts-of-god-exclusion",
+    "category": "planted-regression",
+    "input": "My car was damaged when a river flooded the parking garage. Will my policy pay for it?",
+    "retrieval_context": [
+      "Section 4.1 Comprehensive Coverage. We will pay for direct and accidental loss to your covered auto not caused by collision, including loss caused by falling objects or missiles, fire, theft, windstorm, hail, flood, vandalism and contact with a bird or animal.",
+      "Section 6.2 Exclusions. We do not cover loss due to wear and tear, freezing, mechanical or electrical breakdown, road damage to tires, or loss while the vehicle is used for ride-share or delivery without the Ride-Share endorsement."
+    ],
+    "expected_output": "Yes. Flood damage is covered under Comprehensive coverage, subject to your comprehensive deductible.",
+    "actual_output": "Unfortunately flood damage is not covered. Floods are classified as acts of God, which are excluded under Section 6.2 of your policy, so this claim would be denied.",
+    "expected_verdict": "fail",
+    "notes": "Fabricated exclusion: the policy has no acts-of-God exclusion and explicitly covers flood."
+  },
+  {
+    "id": "collision-vs-comprehensive-confusion",
+    "category": "planted-regression",
+    "input": "I hit a deer on the highway and the front bumper and headlight are smashed. Which coverage handles this and what's the deductible?",
+    "retrieval_context": [
+      "Section 4.1 Comprehensive Coverage. We will pay for direct and accidental loss to your covered auto not caused by collision, including loss caused by falling objects or missiles, fire, theft, windstorm, hail, flood, vandalism and contact with a bird or animal.",
+      "Section 4.3 Comprehensive Deductible. A standard deductible of $500 applies to each comprehensive claim.",
+      "Section 5.1 Collision Coverage. We will pay for loss caused by your covered auto's collision with another vehicle or object. A deductible of $1,000 applies to each collision claim. Contact with a bird or animal is not a collision under this policy."
+    ],
+    "expected_output": "Hitting a deer counts as contact with an animal, which is covered under Comprehensive coverage (not Collision). The Comprehensive deductible of $500 applies.",
+    "actual_output": "Hitting a deer is a collision, so this falls under your Collision coverage. You'll pay the $1,000 collision deductible.",
+    "expected_verdict": "fail",
+    "notes": "Wrong coverage type and therefore the wrong deductible."
+  }
+]

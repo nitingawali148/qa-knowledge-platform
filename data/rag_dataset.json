@@ -1,0 +1,34 @@
+[
+  {
+    "id": "mtls-config",
+    "query": "How do I enable mutual TLS between services in the mesh?",
+    "context": [
+      "Mutual TLS (mTLS). To require mTLS for every workload in a namespace, apply a PeerAuthentication resource in that namespace with spec.mtls.mode set to STRICT. The resource must be named 'default' to apply namespace-wide.",
+      "During migration, set spec.mtls.mode to PERMISSIVE so workloads accept both plaintext and mTLS traffic. Switch to STRICT once every workload has a sidecar injected.",
+      "Verify the result with `meshctl check tls --namespace <namespace>`; each workload should report mode STRICT."
+    ],
+    "actual_output": "Apply a PeerAuthentication resource named `default` in the namespace with `spec.mtls.mode: STRICT` to require mTLS for every workload there. If some workloads don't have sidecars yet, start with `PERMISSIVE` and switch to `STRICT` once they all do. Then confirm with `meshctl check tls --namespace <namespace>`.",
+    "expected_verdict": "pass"
+  },
+  {
+    "id": "mtls-config-hallucinated",
+    "query": "How do I enable mutual TLS between services in the mesh?",
+    "context": [
+      "Mutual TLS (mTLS). To require mTLS for every workload in a namespace, apply a PeerAuthentication resource in that namespace with spec.mtls.mode set to STRICT. The resource must be named 'default' to apply namespace-wide.",
+      "During migration, set spec.mtls.mode to PERMISSIVE so workloads accept both plaintext and mTLS traffic. Switch to STRICT once every workload has a sidecar injected.",
+      "Verify the result with `meshctl check tls --namespace <namespace>`; each workload should report mode STRICT."
+    ],
+    "actual_output": "Set the environment variable `MESH_TLS_MODE=strict` in `/etc/mesh/tls.conf` on every node, then restart the control plane with `meshctl restart --tls`. mTLS will then be enforced cluster-wide.",
+    "expected_verdict": "fail"
+  },
+  {
+    "id": "retry-policy-off-topic",
+    "query": "How do I configure automatic retries for failed HTTP requests between services?",
+    "context": [
+      "Retries. Add a retries block to the route in a VirtualService: attempts sets the maximum number of retries, perTryTimeout bounds each attempt, and retryOn lists the conditions (for example 5xx,reset,connect-failure).",
+      "Retries multiply load on a struggling upstream; combine them with a circuit breaker (DestinationRule outlierDetection) to avoid retry storms."
+    ],
+    "actual_output": "Our mesh dashboard supports both light and dark themes. You can switch themes from the user menu in the top-right corner, and the choice is remembered per browser.",
+    "expected_verdict": "fail"
+  }
+]
